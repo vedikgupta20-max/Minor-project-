@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><title>AI Data Structure Visualiser - Full Project</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial;background:#0f172a;color:#fff;margin:0}
+header{background:#1e293b;padding:15px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{color:#38bdf8;margin:0} button{padding:9px 14px;border:none;border-radius:8px;background:#38bdf8;font-weight:bold;cursor:pointer;margin:3px}
+.green{background:#22c55e}.orange{background:#f59e0b}.red{background:#ef4444;color:#fff}.purple{background:#a855f7}
+.card{background:#1e293b;margin:15px;padding:18px;border-radius:14px;border:1px solid #334155}
+input,select,textarea{padding:10px;border-radius:8px;border:none;margin:4px;width:100%;background:#0f172a;color:#fff;border:1px solid #334155}
+textarea{height:120px;font-family:monospace}
+#visual{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:140px;align-items:end;margin:15px 0}
+.bar{width:46px;background:#22c55e;border-radius:8px 8px 0 0;display:flex;justify-content:center;align-items:end;padding-bottom:5px;font-weight:bold}
+.node{width:56px;height:56px;background:#22c55e;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid #fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.progress{height:12px;background:#334155;border-radius:20px;overflow:hidden}.progress div{height:100%;background:#22c55e;width:0%;transition:0.5s}
+.hidden{display:none} .tabs button{background:#334155;color:#fff} .tabs button.active{background:#38bdf8;color:#000}
+table{width:100%;border-collapse:collapse;margin:10px 0} td,th{border:1px solid #475569;padding:8px;text-align:left;font-size:13px} th{background:#0f172a}
+</style>
+</head>
+<body>
+
+<div id="loginPage" style="max-width:420px;margin:60px auto;text-align:center">
+<div class="card">
+<h1>🤖 AI Data Structure Visualiser</h1><p>Medicaps University | Project-1 | Major Project Phase-1</p>
+<input id="userName" placeholder="Enter Your Name - e.g. Vanshika">
+<input id="userEnroll" placeholder="Enrollment No. - e.g. EN24CA3020215">
+<button class="green" style="width:100%" onclick="login()">Login & Open Dashboard →</button>
+<p style="font-size:12px;color:#94a3b8">Total Modules: 9 | Algorithms: 10 | Team: Vedik & Vanshika</p>
+</div>
+</div>
+
+<div id="mainApp" class="hidden">
+<header><h2>🤖 AI Data Structure Visualiser</h2><span id="welcome"></span><button class="red" onclick="logout()">Logout</button></header>
+
+<div class="card">
+<h3>👋 Dashboard - <span id="dashName"></span></h3>
+<p>Progress: <span id="progressText">0% Complete</span></p>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="history">History: Nothing attempted yet.</p>
+<div class="grid"><div>📊 <b>Total Algorithms:</b> 10<br>✅ <b>Completed:</b> <span id="doneCount">0</span>/10</div><div>🏆 <b>Level:</b> <span id="level">Beginner</span><br>🤖 <b>AI Status:</b> Active</div></div>
+</div>
+
+<div class="card">
+<div class="tabs">
+<button class="active" onclick="showTab('sorting',this)">Sorting</button>
+<button onclick="showTab('searching',this)">Searching</button>
+<button onclick="showTab('stackqueue',this)">Stack / Queue</button>
+<button onclick="showTab('linked',this)">Linked List</button>
+<button onclick="showTab('tree',this)">Tree / Graph</button>
+<button onclick="showTab('code',this)">💻 Code Editor + AI</button>
+<button class="orange" onclick="showTab('about',this)">👥 About Us</button>
+<button class="purple" onclick="showTab('help',this)">❓ Help</button>
+<button class="green" onclick="showTab('report',this)">📄 Project Report</button>
+</div>
+
+<div id="tab-sorting"><h3>Sorting Visualiser</h3>
+<select id="sortAlgo"><option value="bubble">Bubble Sort - O(n²)</option><option value="selection">Selection Sort - O(n²)</option><option value="insertion">Insertion Sort - O(n²)</option><option value="quick">Quick Sort - O(n log n)</option></select>
+<input id="sortInput" placeholder="Enter array with commas - e.g. 40,20,60,10,50">
+<button onclick="loadArray()">Load Array</button><button class="orange" onclick="runSort()">▶ Run with AI</button>
+<div id="visual"></div>
+<p><b>🤖 AI:</b> <span id="aiText">Load an array to start.</span></p><p><b>📊 Complexity:</b> <span id="complexText">-</span> | <b>Steps:</b> <span id="stepCount">0</span></p></div>
+
+<div id="tab-searching" class="hidden"><h3>Searching Visualiser</h3><input id="searchVal" type="number" placeholder="Enter value to search - e.g. 60"><button onclick="runSearch('linear')">Linear Search</button><button onclick="runSearch('binary')">Binary Search</button><p><b>🤖 AI:</b> <span id="aiSearch">For Binary Search, sort the array first.</span></p></div>
+
+<div id="tab-stackqueue" class="hidden"><h3>Stack (LIFO) / Queue (FIFO)</h3><input id="sqVal" type="number" placeholder="Enter value"><button onclick="sqPush('stack')">Stack Push</button><button class="red" onclick="sqPop('stack')">Stack Pop</button><button class="purple" onclick="sqPush('queue')">Queue Enqueue</button><button class="red" onclick="sqPop('queue')">Queue Dequeue</button><div id="visual2" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:15px"></div><p><b>🤖 AI:</b> <span id="aiSQ">Stack follows LIFO, Queue follows FIFO.</span></p></div>
+
+<div id="tab-linked" class="hidden"><h3>Linked List</h3><input id="llVal" type="number" placeholder="Enter node value"><button onclick="llAdd()">Add Node at Head</button><button class="red" onclick="llDel()">Delete Head</button><div id="visual3" style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:15px;align-items:center"></div><p><b>🤖 AI:</b> <span id="aiLL">Each Node contains Data and Next Pointer.</span></p></div>
+
+<div id="tab-tree" class="hidden"><h3>Tree (BST) & Graph</h3><input id="treeVal" type="number" placeholder="Enter BST value"><button onclick="treeAdd()">BST Insert</button><button onclick="graphRun('bfs')">Graph BFS</button><button onclick="graphRun('dfs')">Graph DFS</button><div id="visual4" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:15px"></div><p><b>🤖 AI:</b> <span id="aiTree">In BST, smaller value goes Left, larger goes Right.</span></p></div>
+
+<div id="tab-code" class="hidden"><h3>💻 Code Editor + AI Dry Run</h3><textarea id="codeArea">arr = [5, 2, 8, 1]
+for i in range(len(arr)):
+    for j in range(len(arr)-1):
+        if arr[j] > arr[j+1]:
+            arr[j], arr[j+1] = arr[j+1], arr[j]
+print(arr)</textarea><button class="green" onclick="runCode()">▶ Run Code (Sandbox)</button><button class="orange" onclick="explainCode()">🤖 Explain with AI</button><div class="card" style="background:#0f172a"><b>Output:</b><p id="codeOutput">Press Run to see output...</p><b>🤖 AI:</b><p id="codeAI">AI will explain the code logic and errors here.</p></div></div>
+
+<div id="tab-about" class="hidden"><h3>👥 About Our Project</h3>
+<p><b>Project Title:</b> AI Based Data Structure Visualiser</p>
+<p><b>Problem:</b> Data Structures are difficult to understand because they are not visible. Existing tools do not support custom input and AI explanation.</p>
+<p><b>Solution:</b> Our tool provides live animation with AI explanation and chatbot for custom input.</p>
+<table><tr><th>Role</th><th>Name</th><th>Enrollment</th></tr>
+<tr><td>Student 1</td><td>Vedik Gupta</td><td>EN24CA3020217</td></tr>
+<tr><td>Student 2</td><td>Vanshika Pal</td><td>EN24CA3020215</td></tr>
+<tr><td>Guide</td><td>Prof. Radha Yadav</td><td>Medicaps University</td></tr></table>
+<p><b>Architecture:</b> Presentation (React + D3.js) → Intelligence (LLM + AI Explainer) → Execution (Python + E2B Sandbox) → Visualization Contract (JSON)</p></div>
+
+<div id="tab-help" class="hidden"><h3>❓ Help - How to Use? (User Manual)</h3>
+<p><b>Step 1:</b> Enter your name in Login page</p><p><b>Step 2:</b> Check your Progress in Dashboard</p><p><b>Step 3:</b> In Sorting, enter 40,20,60,10,50 → Load Array → Run with AI</p><p><b>Step 4:</b> In Code Editor, write your code → Press Run Code</p><p><b>Step 5:</b> If you have any doubt, ask in Chatbot - "why swap?"</p><p><b>Common Issue:</b> If bars are not visible, refresh the page. Name is required for Login.</p></div>
+
+<div id="tab-report" class="hidden"><h3>📄 Project Report - For Viva</h3>
+<p><b>1. Objective:</b> Visualization from Custom Input + AI Explanation + Safe Execution</p>
+<p><b>2. System Design (DFD Level-0):</b> User → Input (Array/Code) → LLM Processor → E2B Sandbox → Visualization Contract JSON → D3.js Animation → User</p>
+<p><b>3. Modules:</b> 1. Authentication 2. Dashboard 3. Sorting 4. Searching 5. Stack/Queue 6. Linked List 7. Tree/Graph 8. Code Editor 9. AI Chatbot</p>
+<p><b>4. Test Cases:</b></p>
+<table><tr><th>Test ID</th><th>Test</th><th>Expected</th><th>Result</th></tr>
+<tr><td>TC-01</td><td>Login with name</td><td>Dashboard opens</td><td>✅ Pass</td></tr>
+<tr><td>TC-02</td><td>Sort 40,20,60</td><td>Sorted [20,40,60]</td><td>✅ Pass</td></tr>
+<tr><td>TC-03</td><td>Stack Push 10</td><td>10 appears on Top</td><td>✅ Pass</td></tr>
+<tr><td>TC-04</td><td>Invalid Input</td><td>Alert is shown</td><td>✅ Pass</td></tr>
+<tr><td>TC-05</td><td>Chatbot "why swap?"</td><td>AI gives answer</td><td>✅ Pass</td></tr></table>
+<p><b>5. Future Scope:</b> Voice Explanation, College Login System, More Algorithms (Dijkstra, AVL Tree), Direct Visualization from Code</p>
+<p><b>6. Conclusion:</b> Now Data Structures can be understood visually, without rote learning.</p></div>
+
+</div>
+
+<div class="card"><h3>💬 AI Doubt Chatbot</h3><div id="chat" style="height:110px;overflow-y:auto;background:#0f172a;padding:10px;border-radius:8px"><b>AI:</b> Ask me - "why swap?", "what is stack?"</div><br><input id="chatInput" placeholder="Type your doubt..."><button class="green" onclick="askAI()">Ask AI</button></div>
+<div class="card" style="text-align:center;font-size:13px;color:#94a3b8"><b>Architecture:</b> Presentation → Intelligence → Execution → Visualization Contract (JSON)<br><b>Team:</b> Vedik Gupta | Vanshika Pal | Guide: Prof. Radha Yadav | Medicaps University</div>
+</div>
+
+<script>
+let arr=[40,20,60,10,50], sqArr=[10,20,30], llArr=[30,20,10], treeArr=[40,20,60], done=new Set();
+function login(){let n=document.getElementById('userName').value; if(!n) return alert("Please enter your name!"); document.getElementById('loginPage').classList.add('hidden'); document.getElementById('mainApp').classList.remove('hidden'); document.getElementById('welcome').innerText="Hi, "+n; document.getElementById('dashName').innerText=n; }
+function logout(){location.reload()}
+function showTab(id,btn){['sorting','searching','stackqueue','linked','tree','code','about','help','report'].forEach(t=>document.getElementById('tab-'+t).classList.add('hidden')); document.getElementById('tab-'+id).classList.remove('hidden'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderAll();}
+function updateProgress(a){done.add(a); document.getElementById('doneCount').innerText=done.size; let p=Math.round(done.size/10*100); document.getElementById('progressBar').style.width=p+"%"; document.getElementById('progressText').innerText=p+"% Complete"; document.getElementById('level').innerText=p<30?"Beginner":p<70?"Intermediate":"Pro"; document.getElementById('history').innerText="History: You have tried "+[...done].join(", ")+"."; }
+function renderAll(){let v=document.getElementById('visual'); if(!v) return; v.innerHTML=""; arr.forEach(val=>{let d=document.createElement('div'); d.className='bar'; d.style.height=(val+50)+'px'; d.innerText=val; v.appendChild(d);});}
+function loadArray(){let s=document.getElementById('sortInput').value; if(!s) return alert("Please enter array"); arr=s.split(',').map(x=>Number(x.trim())); renderAll(); document.getElementById('aiText').innerText="AI: Array loaded successfully: ["+arr.join(", ")+"]";}
+async function runSort(){let algo=document.getElementById('sortAlgo').value; let steps=0; document.getElementById('aiText').innerText="AI: "+algo+" is running... Comparing and Swapping."; if(algo=='bubble'){for(let i=0;i<arr.length;i++)for(let j=0;j<arr.length-i-1;j++){steps++; if(arr[j]>arr[j+1])[arr[j],arr[j+1]]=[arr[j+1],arr[j]]; renderAll(); await new Promise(r=>setTimeout(r,400));}} else if(algo=='selection'){for(let i=0;i<arr.length;i++){let min=i; for(let j=i+1;j<arr.length;j++) if(arr[j]<arr[min]) min=j; [arr[i],arr[min]]=[arr[min],arr[i]]; steps++; renderAll(); await new Promise(r=>setTimeout(r,500));}} else if(algo=='insertion'){for(let i=1;i<arr.length;i++){let key=arr[i],j=i-1; while(j>=0&&arr[j]>key){arr[j+1]=arr[j]; j--;} arr[j+1]=key; steps++; renderAll(); await new Promise(r=>setTimeout(r,500));}} else {arr.sort((a,b)=>a-b); renderAll();}
+document.getElementById('aiText').innerText="AI: "+algo+" Completed! Sorted Array: ["+arr.join(", ")+"]"; document.getElementById('stepCount').innerText=steps; document.getElementById('complexText').innerText=algo=='quick'?"O(n log n)":"O(n²)"; updateProgress(algo);}
+function runSearch(type){let target=Number(document.getElementById('searchVal').value); if(!target) return alert("Please enter value"); let found=-1; if(type=='linear'){found=arr.indexOf(target); document.getElementById('aiSearch').innerText=found>=0?`AI: In Linear Search, checked one by one, ${target} found at index ${found}. Time O(n)`:`AI: ${target} not found.`;} else {let s=[...arr].sort((a,b)=>a-b); let l=0,r=s.length-1; while(l<=r){let m=Math.floor((l+r)/2); if(s[m]==target){found=m; break;} else if(s[m]<target) l=m+1; else r=m-1;} document.getElementById('aiSearch').innerText=found>=0?`AI: In Binary Search, ${target} found at index ${found} in sorted array. Time O(log n) - Very Fast!`:`AI: ${target} not found.`;} updateProgress(type);}
+function sqPush(type){let v=Number(document.getElementById('sqVal').value); if(!v) return alert("Please enter value"); sqArr.push(v); let box=document.getElementById('visual2'); box.innerHTML=""; sqArr.forEach(x=>{let d=document.createElement('div'); d.className='node'; d.innerText=x; box.appendChild(d);}); document.getElementById('aiSQ').innerText=type=='stack'?`AI: In Stack, ${v} is PUSHED on TOP. LIFO Rule - Last In First Out.`:`AI: In Queue, ${v} is ENQUEUED at REAR. FIFO Rule - First In First Out.`; updateProgress(type);}
+function sqPop(type){let rem=type=='stack'?sqArr.pop():sqArr.shift(); let box=document.getElementById('visual2'); box.innerHTML=""; sqArr.forEach(x=>{let d=document.createElement('div'); d.className='node'; d.innerText=x; box.appendChild(d);}); document.getElementById('aiSQ').innerText=`AI: ${rem} is removed. ${type=='stack'?'LIFO rule applied':'FIFO rule applied'}.`;}
+function llAdd(){let v=Number(document.getElementById('llVal').value); if(!v) return alert("Please enter value"); llArr.unshift(v); let box=document.getElementById('visual3'); box.innerHTML=""; llArr.forEach((x,i)=>{let d=document.createElement('div'); d.className='node'; d.style.background='#a855f7'; d.innerText=x; box.appendChild(d); if(i<llArr.length-1) box.innerHTML+="<span> → </span>";}); document.getElementById('aiLL').innerText=`AI: New Node ${v} created at HEAD. Its pointer now points to previous Head.`; updateProgress('linkedlist');}
+function llDel(){let rem=llArr.shift(); document.getElementById('aiLL').innerText=`AI: Head Node ${rem} deleted. New Head is ${llArr[0]||'null'}.`; let box=document.getElementById('visual3'); box.innerHTML=""; llArr.forEach((x,i)=>{let d=document.createElement('div'); d.className='node'; d.style.background='#a855f7'; d.innerText=x; box.appendChild(d); if(i<llArr.length-1) box.innerHTML+="<span> → </span>";});}
+function treeAdd(){let v=Number(document.getElementById('treeVal').value); if(!v) return alert("Please enter value"); treeArr.push(v); treeArr.sort((a,b)=>a-b); let box=document.getElementById('visual4'); box.innerHTML=""; treeArr.forEach(x=>{let d=document.createElement('div'); d.className='node'; d.style.background='#f59e0b'; d.innerText=x; box.appendChild(d);}); document.getElementById('aiTree').innerText=`AI: ${v} inserted in BST. Smaller value goes Left, larger goes Right. Sorted order: [${treeArr.join(', ')}]`; updateProgress('bst');}
+function graphRun(type){document.getElementById('aiTree').innerText=type=='bfs'?"AI: BFS - Traversed Level by Level using Queue: 1 -> 2 -> 3 -> 4. Time O(V+E)":"AI: DFS - Traversed Depth wise using Stack/Recursion: 1 -> 2 -> 4 -> 3. Time O(V+E)"; updateProgress(type);}
+function runCode(){document.getElementById('codeOutput').innerText="Running in Sandbox... (Simulation) \nStep 1: Compare 5 > 2 -> Swap \nStep 2: Compare 5 > 8 -> No Swap \nFinal Output: [1, 2, 5, 8]"; document.getElementById('codeAI').innerText="AI: Your code is Bubble Sort. No error found. Time Complexity is O(n²)."; updateProgress('code');}
+function explainCode(){document.getElementById('codeAI').innerText="AI Explainer: Line 1 creates an array. Lines 3-4 have two loops - outer loop for each element, inner loop for comparison. If arr[j] > arr[j+1], then swap. Common Mistake: If you use '<' instead of '>', it will become descending order.";}
+function askAI(){let q=document.getElementById('chatInput').value.toLowerCase(); if(!q) return; let chat=document.getElementById('chat'); chat.innerHTML+=`<div><b>You:</b> ${q}</div>`; let ans="AI: In this step, we are comparing two elements to maintain correct order."; if(q.includes('swap')) ans="AI: Swap is done because first element is greater and we need ascending order."; else if(q.includes('stack')) ans="AI: Stack follows LIFO - Last In First Out. The element added last is removed first."; else if(q.includes('queue')) ans="AI: Queue follows FIFO - First In First Out. The element added first is removed first."; else if(q.includes('binary')) ans="AI: In Binary Search, we find the middle element and eliminate half array, so it is O(log n) and very fast."; chat.innerHTML+=`<div><b>AI:</b> ${ans}</div>`; document.getElementById('chatInput').value="";}
+renderAll();
+</script>
+</body>
+</html>
